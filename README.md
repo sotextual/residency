@@ -40,6 +40,29 @@ on a separate storage device, such as a mounted external drive, to reduce
 **local-device** storage usage. A same-filesystem demo does not save overall
 disk space.
 
+## Residency Bridge: your Mac as an iPhone file vault
+
+Transfer user-selected files over the Mac's built-in, authenticated SMB
+sharing service. Residency does not run a web server or open a network port.
+The Mac watches completed transfers, atomically archives them, and issues a
+SHA-256 verification receipt. Your iPhone can browse and retrieve archived
+files inside its native Files app over the same trusted local network.
+
+```sh
+# Run from a Python 3.10+ environment with Residency installed:
+residency bridge init
+residency bridge watch --once       # preview completed batches
+residency bridge watch --apply      # archive only folders explicitly marked .ready
+residency bridge status
+residency bridge verify my-batch
+```
+
+The full walkthrough is in [Residency Bridge setup](docs/bridge.md).
+The tool never deletes files from the phone, never accesses protected iOS data,
+and does not itself configure OS file sharing. A Mac-side receipt verifies
+the received archive, not the iPhone originals. Verify independent backups
+before removing local copies from the phone.
+
 ## iPhone and desktop companion
 
 The **headroom planner** gives you a shared model for each device's measured free

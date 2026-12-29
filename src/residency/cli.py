@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from . import __version__
 from .benchmark import benchmark
 from .guardian import watch, launchagent
+from .bridge import Bridge, watch as bridge_watch
 from .policy import score
 from .store import Store, ResidencyError
 import time
@@ -67,6 +68,19 @@ def parser():
         if action == "guard":
             g.add_argument("--once", action="store_true", help="run one pressure check and exit")
             g.add_argument("--record", action="store_true", help="replace one latest-status JSON file in the managed root")
+    bridge = sub.add_parser("bridge", help="verified iPhone-to-desktop file archive")
+    bridge.add_argument("--directory", type=Path, default=Path.home() / "ResidencyBridge",
+                        help="dedicated bridge root, not the desktop application store")
+    actions = bridge.add_subparsers(dest="bridge_action", required=True)
+    actions.add_parser("init", help="create a dedicated Share folder (does not enable network sharing)")
+    actions.add_parser("status", help="list ready/archived batches and actual laptop capacity")
+    b_watch = actions.add_parser("watch", help="watch completed .ready transfers")
+    b_watch.add_argument("--apply", action="store_true", help="move explicitly completed batches into Archive")
+    b_watch.add_argument("--once", action="store_true")
+    b_watch.add_argument("--interval-seconds", type=nonnegative, default=5)
+    b_verify = actions.add_parser("verify", help="re-check hashes of an archived batch")
+    b_verify.add_argument("name")
+    b_verify.add_argument("--repair-receipt", action="store_true", help="recreate a missing receipt, never overwrite a conflicting one")
     snap = sub.add_parser("snapshot", help="export a measured desktop capacity and free-space snapshot for the companion")
     snap.add_argument("--path", type=Path, default=Path.home(), help="filesystem path to measure")
     snap.add_argument("--name", default="Desktop")
@@ -102,6 +116,21 @@ def warn_device(store):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "bridge":
+            bridge = Bridge(args.directory)
+            if args.bridge_action == "init":
+                bridge = Bridge.init(args.directory)
+                print(f"Bridge initialized. Share only this folder using native Mac File Sharing: {bridge.share}")
+            elif args.bridge_action == "watch":
+                try:
+                    bridge_watch(bridge, apply=args.apply, once=args.once, interval_seconds=args.interval_seconds)
+                except KeyboardInterrupt:
+                    pass
+            elif args.bridge_action == "verify":
+                print(json.dumps(bridge.verify_batch(args.name, repair_receipt=args.repair_receipt), indent=2))
+            else:
+                print(json.dumps(bridge.status(), indent=2))
+            return 0
         if args.action == "snapshot":
             if not (1 <= len(args.device_id) <= 100 and 1 <= len(args.name.strip()) <= 100):
                 raise ValueError("invalid device name or identifier")
