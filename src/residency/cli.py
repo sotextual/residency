@@ -11,6 +11,7 @@ from . import __version__
 from .benchmark import benchmark
 from .guardian import watch, launchagent
 from .bridge import Bridge, watch as bridge_watch
+from .phone import watch as phone_watch, GIB
 from .policy import score
 from .store import Store, ResidencyError
 import time
@@ -81,6 +82,19 @@ def parser():
     b_verify = actions.add_parser("verify", help="re-check hashes of an archived batch")
     b_verify.add_argument("name")
     b_verify.add_argument("--repair-receipt", action="store_true", help="recreate a missing receipt, never overwrite a conflicting one")
+    phone = sub.add_parser("phone", help="USB iPhone diagnostic-report recovery (experimental)")
+    phone.add_argument("--udid", help="select one connected trusted USB device")
+    phone.add_argument("--archive", type=Path, default=Path.home() / ".residency-phone-archive",
+                       help="private local diagnostic archive, never a shared folder")
+    pa = phone.add_subparsers(dest="phone_action", required=True)
+    for action in ("status", "watch"):
+        item = pa.add_parser(action, help="measure and preview" if action == "status" else "monitor phone filesystem pressure")
+        item.add_argument("--min-free-gib", type=nonnegative, default=5)
+        item.add_argument("--target-free-gib", type=nonnegative, default=10)
+        if action == "watch":
+            item.add_argument("--apply", action="store_true", help="authorize verified removal of old exported crash reports only")
+            item.add_argument("--once", action="store_true")
+            item.add_argument("--interval-seconds", type=nonnegative, default=60)
     snap = sub.add_parser("snapshot", help="export a measured desktop capacity and free-space snapshot for the companion")
     snap.add_argument("--path", type=Path, default=Path.home(), help="filesystem path to measure")
     snap.add_argument("--name", default="Desktop")
@@ -116,6 +130,15 @@ def warn_device(store):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "phone":
+            try:
+                phone_watch(args.udid, args.archive, minimum=args.min_free_gib * GIB,
+                            target=args.target_free_gib * GIB, interval_seconds=getattr(args, "interval_seconds", 60),
+                            apply=getattr(args, "apply", False),
+                            once=args.phone_action == "status" or getattr(args, "once", False))
+            except KeyboardInterrupt:
+                pass
+            return 0
         if args.action == "bridge":
             bridge = Bridge(args.directory)
             if args.bridge_action == "init":

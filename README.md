@@ -63,6 +63,25 @@ and does not itself configure OS file sharing. A Mac-side receipt verifies
 the received archive, not the iPhone originals. Verify independent backups
 before removing local copies from the phone.
 
+## Experimental iPhone System Data recovery
+
+The USB phone guardian (v0.4) measures filesystem pressure and, **only with
+explicit opt-in**, archives and verifies old root-level exported diagnostic
+reports before requesting their removal. It is limited to a narrow
+crash-report service; the protected System Data category, Apple Intelligence
+models, updates and app caches remain controlled by iOS.
+
+```sh
+brew install libimobiledevice
+# Connect, unlock and trust a single iPhone by USB.
+residency phone status         # read-only preview
+residency phone watch --apply  # opt-in bounded diagnostic cleanup
+```
+
+[Phone setup, safety boundary and limitations](docs/phone.md).
+No physical iPhone has been tested yet. Filesystem measurements are not the
+Settings category, and actual gains may be zero. No arbitrary system purge.
+
 ## iPhone and desktop companion
 
 The **headroom planner** gives you a shared model for each device's measured free
