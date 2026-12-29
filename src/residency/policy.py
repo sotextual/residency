@@ -20,7 +20,7 @@ def score(app: Candidate, now: float, half_life: float = 86400, *, cost_aware: b
     configurable; use the clock units of the input trace.
     """
     age = max(0.0, now - app.last_used)
-    recent = math.exp2(-age / half_life)
+    recent = 2.0 ** (-age / half_life)
     value = 0.1 + recent * (1 + math.log1p(app.hits))
     # If restoration cost is proportional to bytes, benefit per byte
     # cancels the size term; retain high-utility large bundles as well.
