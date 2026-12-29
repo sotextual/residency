@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c20">
+<meta name="description" content="A local-first storage headroom planner for iPhone and desktop.">
+<title>residency — storage headroom</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>residency<span class="dot">.</span></span></div><span class="local"><span></span> local only</span></header>
+<main>
+<section class="intro"><p class="eyebrow">Storage headroom</p><h1>Keep room for<br>what matters.</h1><p>Plan around updates, system models and apps without treating your personal data as disposable.</p></section>
+<nav id="device-tabs" aria-label="Devices"></nav>
+<div id="dashboard">
+<section class="overview panel">
+<div class="panel-head"><div><p class="eyebrow">Measured available</p><p class="big" id="free-value">—</p></div><span class="state" id="status">Enter a snapshot</span></div>
+<div class="storagebar" aria-hidden="true"><div id="used-bar"></div><div id="reserve-bar"></div></div>
+<div class="legend"><span><b class="used"></b>Used</span><span><b class="reserve"></b>Headroom target</span><span><b class="available"></b>Other free</span></div>
+<div class="metrics"><div><span>Capacity</span><strong id="capacity-value">—</strong></div><div><span>Target</span><strong id="target-value">—</strong></div><div><span>Still needed</span><strong id="need-value">—</strong></div></div>
+<p class="small" id="measurement">No current measurement.</p>
+</section>
+<section class="panel"><div class="section-header"><div><h2>Storage snapshot</h2><p class="small" id="settings-path"></p></div><a id="help-link" href="https://support.apple.com/en-us/108429" target="_blank" rel="noopener noreferrer">Apple guide ↗</a></div>
+<form id="snapshot-form" class="formgrid">
+<label>Capacity (GB)<input name="capacity" type="number" min="0.01" max="1000000" step="any" inputmode="decimal" placeholder="e.g. 128" required></label>
+<label>Available now (GB)<input name="free" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="e.g. 4.2" required></label>
+<label>Apple Intelligence (GB, optional)<input name="ai" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="Observed size"></label>
+<label>Everyday buffer (GB)<input name="reserve" type="number" min="0" max="1000000" step="any" inputmode="decimal" required></label>
+<label>Extra update space (GB)<input name="update" type="number" min="0" max="1000000" step="any" inputmode="decimal" required></label>
+<label>Extra model growth (GB)<input name="growth" type="number" min="0" max="1000000" step="any" inputmode="decimal" required></label>
+<p class="small full">Only enter <em>additional</em> space needed for an update or model download, not space already used; current Apple Intelligence size is informational. The buffer is your own target, not Apple's requirement.</p>
+<button class="primary full" type="submit">Save measured snapshot</button>
+</form>
+</section>
+<section class="panel"><div class="section-header"><div><h2>Headroom plan</h2><p class="small">Low-disruption options first. Estimates, not actual reclaimed storage.</p></div><span class="pill" id="estimate-label">—</span></div>
+<div id="plan"></div>
+<div class="callout" id="system-note"><strong>System resources stay under OS control.</strong><p>Apple Intelligence can briefly occupy more space during updates as models change. Use official settings to review it; residency never assumes it can remove models or system files. Stay up to date.</p><a href="https://support.apple.com/en-us/121115" target="_blank" rel="noopener noreferrer">Apple Intelligence storage ↗</a> · <a href="https://support.apple.com/en-us/118575" target="_blank" rel="noopener noreferrer">Update guidance ↗</a></div>
+</section>
+<section class="panel"><div class="section-header"><div><h2>Reclaim candidates</h2><p class="small">Record only distinct, non-overlapping amounts.</p></div></div>
+<form id="item-form" class="formgrid">
+<label>What is taking space?<input name="name" maxlength="100" required placeholder="Offline playlists"></label>
+<label>Estimated reclaimable GB<input name="size" type="number" min="0" max="1000000" step="any" required placeholder="2"></label>
+<label>Option<select name="kind" id="kind"></select></label>
+<label>Official web URL (optional)<input name="url" type="url" placeholder="https://..." inputmode="url"></label>
+<label class="check full"><input type="checkbox" name="eligible"> I checked this option is safe and the content can be recovered or redownloaded.</label>
+<button class="primary full" type="submit">Add candidate</button></form>
+<div class="itemlist" id="items"></div>
+</section>
+<section class="panel"><h2>Lightweight launcher</h2><p class="small">Open web alternatives you've added, without reinstalling a native app. Availability and web features vary by service.</p><div id="shortcuts"></div></section>
+<section class="panel transfer"><h2>Move your plan between devices</h2><p class="small">Your measurements stay in this browser. Export JSON and AirDrop or otherwise transfer it yourself; import it here on the other device. Importing a full plan replaces matching devices. Desktop probes update capacity/free only. No account or automatic sync.</p>
+<div class="actions"><button id="export" type="button">Export plan</button><button id="import" type="button">Import plan</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="message" role="status" class="small"></p></section>
+</div>
+<footer><span>Open-source · v0.1</span><a href="https://github.com/sotextual/residency">Source on GitHub ↗</a></footer>
+</main>
+</body></html>

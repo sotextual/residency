@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fresh,evaluate,validate,mergeSnapshot,validUrl} from "./planner.mjs";
+const measured = () => {const s=fresh();Object.assign(s.devices[0],{capacity:128,free:4,reserve:5,update:7,growth:2,ai:8,measuredAt:"2026-01-01T00:00:00Z"});return s;};
+const item=(id,kind,size,eligible=true,done=false)=>({id,name:id,kind,size,eligible,done,url:""});
+test("unknown device values do not imply zero free space",()=>assert.equal(evaluate(fresh().devices[0]).ready,false));
+test("existing Apple Intelligence excluded from additional target",()=>{const r=evaluate(measured().devices[0]);assert.equal(r.target,14);assert.equal(r.needed,10);});
+test("system items never counted",()=>{const d=measured().devices[0];d.items=[item("system","system",24)];assert.equal(evaluate(d).estimated,0);});
+test("prefers low disruption and excludes unverified or completed actions",()=>{const d=measured().devices[0];d.items=[item("a","app",20),item("m","media",7),item("w","web",3),item("v","move",15,false),item("x","media",10,true,true)];const r=evaluate(d);assert.deepEqual(r.picked.map(x=>x.id),["m","w"]);assert.equal(r.estimated,10);assert.equal(r.remaining,0);assert.equal(r.awaiting.length,1);});
+test("target already met means no action",()=>{const d=measured().devices[0];d.free=20;d.items=[item("media","media",4)];assert.deepEqual(evaluate(d).picked,[]);});
+test("estimate never exceeds measured used capacity",()=>{const d=measured().devices[0];d.free=127;d.reserve=130;d.items=[item("media","media",50)];assert.equal(evaluate(d).estimated,1);});
+test("import rejects duplicate devices and unsupported schemes",()=>{const d=measured();d.devices.push(d.devices[0]);assert.throws(()=>validate(d));assert.equal(validUrl("javascript:alert(1)"),"");assert.equal(validUrl("https://example.com"),"https://example.com/");});
+test("desktop probe preserves existing user candidates and reserve",()=>{const s=measured();const desktop=s.devices[1];desktop.reserve=20;desktop.items=[item("a","media",3)];const probe={schema:1,active:"desktop",source:"desktop-probe",devices:[{...desktop,capacity:512,free:38,reserve:5,items:[],measuredAt:"2026-02-01T00:00:00Z"}]};mergeSnapshot(s,probe);assert.equal(s.devices[1].free,38);assert.equal(s.devices[1].reserve,20);assert.equal(s.devices[1].items.length,1);});
