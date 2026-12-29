@@ -1,5 +1,7 @@
 # residency
 
+[Open the live headroom companion](https://sotextual.github.io/residency/)
+
 **What if your storage worked like a cache, rather than a closet?**
 
 Residency is a cross-device storage headroom project with two components:
@@ -78,6 +80,44 @@ available storage due to how it represents purgeable space. It does not
 include the measured path or enumerate personal files.
 
 See [headroom workflow](docs/headroom.md) for a practical iPhone update example.
+
+## Automatic desktop storage guardian
+
+The v0.2 guardian monitors **measured available filesystem bytes** instead of
+waiting for you to manually sweep a logical bundle budget. When free space
+drops below your low-water mark, it tries to reclaim space up to a higher
+target. It only evicts explicitly registered, unpinned, idle, immutable hot
+bundles whose authoritative cold copies pass integrity checks.
+
+```sh
+# After initializing a store with a vault on a separate filesystem and
+# registering the portable applications you want Residency to manage:
+
+# Preview one check. No bundle is removed.
+residency guard --min-free-mib 8192 --target-free-mib 12288 --once
+
+# Explicit opt-in: monitor once per minute and automatically reclaim if needed.
+residency guard --min-free-mib 8192 --target-free-mib 12288 --apply
+
+# Or generate a user-level macOS LaunchAgent configuration (does not install it).
+residency guard-config --min-free-mib 8192 --target-free-mib 12288 --apply
+```
+
+The values above are examples, not OS requirements. The guardian has a
+10-minute minimum idle window by default, skips pinned apps and busy stores,
+stops if free space fails to increase, and checks vault identity and content
+integrity. It cannot reclaim more than the managed copies available. A
+distinct filesystem does not necessarily guarantee distinct physical
+capacity (for example, APFS shared containers), so actual available-byte
+measurements are reported separately from logical eviction totals.
+
+See [install and stop the guardian](docs/guardian.md) for a persistent,
+explicitly opt-in desktop service and safety boundaries.
+
+On iPhone, the browser companion still plans headroom and opens web
+alternatives: it cannot control Apple's app offloading, Apple Intelligence,
+system updates or other apps. Apple's supported automatic offloading and
+photo optimization remain OS-level options.
 
 ## Desktop engine: what works today
 
@@ -207,7 +247,7 @@ outputs, not measured phone or hardware performance. See
 
 1. Collect consented, anonymized request traces; evaluate policies across
    heterogeneous devices and transfer costs.
-2. Add a measured free-space controller, transfer estimates, interrupted-copy
+2. Extend the measured free-space controller with transfer estimates, interrupted-copy
    recovery and optional encrypted remote storage.
 3. Prototype chunk-level demand loading for portable app formats and a
    developer SDK for apps designed around hot/cold assets.

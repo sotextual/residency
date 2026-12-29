@@ -168,12 +168,12 @@ class Store:
         return store
 
     @contextlib.contextmanager
-    def locked(self, *, needs_cold=True):
+    def locked(self, *, needs_cold=True, blocking=True):
         directory(self.root)
         # Serialize operations, including managed foreground executions.
         fd = os.open(self.root / ".lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            fcntl.flock(fd, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
             cfg = read_json(self.config)
             if cfg.get("version") != 1:
                 raise ResidencyError("unsupported store format")

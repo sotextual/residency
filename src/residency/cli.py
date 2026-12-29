@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from . import __version__
 from .benchmark import benchmark
+from .guardian import watch, launchagent
 from .policy import score
 from .store import Store, ResidencyError
 import time
@@ -55,6 +56,17 @@ def parser():
     r.add_argument("--budget-mib", type=nonnegative, help="opt in to evicting other managed apps")
     r.add_argument("name")
     r.add_argument("args", nargs=argparse.REMAINDER)
+    for action in ("guard", "guard-config"):
+        g = sub.add_parser(action, help="monitor free disk space" if action == "guard" else "generate an opt-in macOS LaunchAgent plist")
+        g.add_argument("--min-free-mib", type=nonnegative, required=True, help="trigger below this free-space threshold")
+        g.add_argument("--target-free-mib", type=nonnegative, required=True, help="reclaim until this free-space target")
+        g.add_argument("--interval-seconds", type=nonnegative, default=60)
+        g.add_argument("--min-idle-seconds", type=nonnegative, default=600)
+        g.add_argument("--policy", choices=("adaptive", "cost-aware", "lru"), default="adaptive")
+        g.add_argument("--apply", action="store_true", help="explicitly authorize eviction of verified managed copies")
+        if action == "guard":
+            g.add_argument("--once", action="store_true", help="run one pressure check and exit")
+            g.add_argument("--record", action="store_true", help="replace one latest-status JSON file in the managed root")
     snap = sub.add_parser("snapshot", help="export a measured desktop capacity and free-space snapshot for the companion")
     snap.add_argument("--path", type=Path, default=Path.home(), help="filesystem path to measure")
     snap.add_argument("--name", default="Desktop")
@@ -112,6 +124,23 @@ def main(argv=None):
             print("Initialized. The vault is authoritative; use a separate physical storage tier for actual device savings.")
             return 0
         store = Store(args.root)
+        if args.action == "guard":
+            try:
+                watch(store, args.min_free_mib * MIB, args.target_free_mib * MIB,
+                      apply=args.apply, once=args.once, interval_seconds=args.interval_seconds,
+                      min_idle_seconds=args.min_idle_seconds, policy=args.policy, record=args.record)
+            except KeyboardInterrupt:
+                pass
+            return 0
+        if args.action == "guard-config":
+            # No system settings changed; generate a file the user can inspect.
+            with store.locked(needs_cold=False):
+                data = launchagent(store, args.min_free_mib, args.target_free_mib,
+                                   interval_seconds=args.interval_seconds,
+                                   min_idle_seconds=args.min_idle_seconds,
+                                   policy=args.policy, apply=args.apply)
+            print(data.decode("utf-8"), end="")
+            return 0
         offline_ok = args.action in {"status", "plan", "run"} or (args.action == "sweep" and not args.apply)
         with store.locked(needs_cold=not offline_ok):
             if args.action == "register":

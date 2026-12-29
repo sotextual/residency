@@ -37,7 +37,7 @@
 </form>
 </section>
 <section class="panel"><div class="section-header"><div><h2>Headroom plan</h2><p class="small">Low-disruption options first. Estimates, not actual reclaimed storage.</p></div><span class="pill" id="estimate-label">—</span></div>
-<div id="plan"></div>
+<div id="plan"></div><div class="callout"><strong>Automatic reclamation on desktop</strong><p>The opt-in desktop guardian checks actual free space and evicts verified managed bundles to separate storage. This browser cannot run it or remove iPhone system data.</p><a href="https://github.com/sotextual/residency/blob/main/docs/guardian.md" target="_blank" rel="noopener noreferrer">Set up desktop guardian ↗</a></div>
 <div class="callout" id="system-note"><strong>System resources stay under OS control.</strong><p>Apple Intelligence can briefly occupy more space during updates as models change. Use official settings to review it; residency never assumes it can remove models or system files. Stay up to date.</p><a href="https://support.apple.com/en-us/121115" target="_blank" rel="noopener noreferrer">Apple Intelligence storage ↗</a> · <a href="https://support.apple.com/en-us/118575" target="_blank" rel="noopener noreferrer">Update guidance ↗</a></div>
 </section>
 <section class="panel"><div class="section-header"><div><h2>Reclaim candidates</h2><p class="small">Record only distinct, non-overlapping amounts.</p></div></div>
@@ -54,6 +54,6 @@
 <section class="panel transfer"><h2>Move your plan between devices</h2><p class="small">Your measurements stay in this browser. Export JSON and AirDrop or otherwise transfer it yourself; import it here on the other device. Importing a full plan replaces matching devices. Desktop probes update capacity/free only. No account or automatic sync.</p>
 <div class="actions"><button id="export" type="button">Export plan</button><button id="import" type="button">Import plan</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="message" role="status" class="small"></p></section>
 </div>
-<footer><span>Open-source · v0.1</span><a href="https://github.com/sotextual/residency">Source on GitHub ↗</a></footer>
+<footer><span>Open-source · v0.2</span><a href="https://github.com/sotextual/residency">Source on GitHub ↗</a></footer>
 </main>
 </body></html>
