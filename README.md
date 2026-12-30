@@ -79,8 +79,30 @@ residency phone watch --apply  # opt-in bounded diagnostic cleanup
 ```
 
 [Phone setup, safety boundary and limitations](docs/phone.md).
-No physical iPhone has been tested yet. Filesystem measurements are not the
+Read-only USB capacity probing has been tested on a physical iPhone; active
+diagnostic removal has not. Filesystem measurements are not the
 Settings category, and actual gains may be zero. No arbitrary system purge.
+
+## Residency Photos: USB camera-media archive
+
+Use your laptop or external drive as a verified media vault. Copy the
+original-format image, video and edit-sidecar files exposed by an unlocked,
+trusted iPhone's DCIM export, preserve changed versions, and deduplicate by
+SHA-256. A local HTML review index links to archive files, largest first.
+
+```sh
+residency photos status             # preview the exported camera media
+residency photos archive --limit 1  # trial copy
+residency photos archive            # archive all exposed eligible files
+residency photos archive --watch    # repeat automatically while connected
+residency photos verify             # offline local integrity check
+```
+
+[Photos setup and safety](docs/photos.md). This is not a complete Photos
+library backup (cloud-only originals, albums, edits and Live Photo pairs can
+be missing). This mode NEVER deletes phone originals; artwork or media must
+be independently backed up and checked before manual removal. USB media
+transfer has passed simulated tests but has not yet been tested on hardware.
 
 ## iPhone and desktop companion
 

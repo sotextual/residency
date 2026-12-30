@@ -12,6 +12,7 @@ from .benchmark import benchmark
 from .guardian import watch, launchagent
 from .bridge import Bridge, watch as bridge_watch
 from .phone import watch as phone_watch, GIB
+from .photos import run as photos_run
 from .policy import score
 from .store import Store, ResidencyError
 import time
@@ -95,6 +96,19 @@ def parser():
             item.add_argument("--apply", action="store_true", help="authorize verified removal of old exported crash reports only")
             item.add_argument("--once", action="store_true")
             item.add_argument("--interval-seconds", type=nonnegative, default=60)
+    photos = sub.add_parser("photos", help="read-only USB camera-media archive")
+    photos.add_argument("--udid", help="select one trusted USB device")
+    photos.add_argument("--archive", type=Path, default=Path.home() / "ResidencyPhotos",
+                        help="dedicated private photo archive (can be on external storage)")
+    photo_actions = photos.add_subparsers(dest="photo_action", required=True)
+    photo_actions.add_parser("status", help="count exposed camera files without copying")
+    copy_photos = photo_actions.add_parser("archive", help="copy and verify exposed media; never delete originals")
+    copy_photos.add_argument("--watch", action="store_true", help="repeat while the laptop is running")
+    copy_photos.add_argument("--interval-seconds", type=nonnegative, default=300)
+    copy_photos.add_argument("--recheck", action="store_true", help="re-read previously archived phone media to confirm SHA-256 match")
+    copy_photos.add_argument("--limit", type=nonnegative, help="test a limited number of smallest exported files; one-time mode only")
+    photo_verify = photo_actions.add_parser("verify", help="verify all local receipts without the phone")
+    photo_verify.add_argument("--device-key", help="select a private archive folder if several exist")
     snap = sub.add_parser("snapshot", help="export a measured desktop capacity and free-space snapshot for the companion")
     snap.add_argument("--path", type=Path, default=Path.home(), help="filesystem path to measure")
     snap.add_argument("--name", default="Desktop")
@@ -130,6 +144,14 @@ def warn_device(store):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "photos":
+            try:
+                photos_run(args.udid, args.archive, args.photo_action,
+                           watch=getattr(args, "watch", False), interval=getattr(args, "interval_seconds", 300),
+                           limit=getattr(args, "limit", None), device_key=getattr(args, "device_key", None), recheck=getattr(args, "recheck", False))
+            except KeyboardInterrupt:
+                pass
+            return 0
         if args.action == "phone":
             try:
                 phone_watch(args.udid, args.archive, minimum=args.min_free_gib * GIB,

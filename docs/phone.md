@@ -9,9 +9,9 @@ purge API. Availability, filesystem accounting and permission may differ across
 iOS releases. The service may expose no reports at all. It does not request the
 crash-report mover service or start a general AFC session.
 
-**Experimental: no real iPhone has been tested by this project yet.** The
-recovery algorithm is covered by simulated-device tests, not device
-certification. Start with read-only status. Do not use the active mode on a
+**Experimental: the read-only capacity probe has been tested on a physical
+iPhone and returned no eligible reports.** Active recovery remains covered by
+simulated-device tests only, not device certification. Start with read-only status. Do not use the active mode on a
 device whose logs you need for troubleshooting, litigation, or security
 investigation. Diagnostic logs can contain sensitive personal information.
 Keep the archive private and back it up if you need it long-term.

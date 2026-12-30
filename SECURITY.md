@@ -14,8 +14,13 @@ are outside the current threat model.
 The experimental USB phone guardian has its own narrower threat model: see
 [diagnostic recovery](docs/phone.md). It must not be used with a shared archive
 or a device whose diagnostic logs must be preserved on-device. The service
-lacks atomic compare-and-remove; no real iPhone validation has been performed.
+lacks atomic compare-and-remove; active removal has not been validated on a physical iPhone.
 Never publish private diagnostic logs.
+
+The USB Photos archive uses a separate read-only DCIM service adapter and
+never calls phone write/removal APIs. Keep its archive private, do not trust
+DCIM as a complete Photos backup, and verify a second copy before deleting
+originals. See [Photos safety](docs/photos.md).
 
 For non-sensitive bugs, open a GitHub issue with a synthetic reproduction.
 For a security issue involving private paths or data, do not post secrets;
