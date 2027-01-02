@@ -179,6 +179,30 @@ class PhotosTests(unittest.TestCase):
         self.assertIn("Largest archived files", review)
         self.assertIn("not a complete Photos backup", review)
 
+    def test_ambiguous_metadata_rechecks_the_current_version(self):
+        path = DIR + "/a.jpg"
+        self.camera = Camera({path: b"first"})
+        self.copy()
+        self.camera.files[path] = b"other"
+        archive_cycle(self.camera, self.archive, recheck=True)
+
+        # Either receipt may be listed first. Both versions must be recognized.
+        for contents in (b"first", b"other"):
+            with self.subTest(contents=contents):
+                self.camera.files[path] = contents
+                reads = self.camera.reads
+                result = self.copy()
+                review = json.loads((self.archive.path / "review.json").read_text())
+                seen = [r["sha256"] for r in review["archive_files"] if r["seen_in_latest_scan"]]
+                self.assertEqual(seen, [hashlib.sha256(contents).hexdigest()])
+                self.assertEqual(result["rechecked_files"], 1)
+                self.assertEqual(self.camera.reads - reads, 1)
+
+        self.camera.chunks = lambda *_: iter([b"x"])
+        with self.assertRaises(ResidencyError):
+            self.copy()
+        self.assertEqual(verify_archive(self.archive)["verified_receipts"], 2)
+
     def test_full_recheck_finds_same_size_and_timestamp_change(self):
         self.copy()
         result = archive_cycle(self.camera, self.archive, recheck=True)

@@ -204,20 +204,22 @@ class PhotoArchive:
 
     def copy(self, phone, source, meta, known, recheck=False):
         size = meta["size"]
-        for row in known:
-            if row["metadata"] == meta:
+        matches = [row for row in known if row["metadata"] == meta]
+        if matches:
+            for row in matches:
                 self.verify_row(row)
-                if identity(phone.info(source)) != meta:
-                    raise ResidencyError("Phone media changed during scan.")
-                if not recheck:
-                    return row, "unchanged"
-                digest = digest_chunks(phone.chunks(source, size), size)
-                if identity(phone.info(source)) != meta:
-                    raise ResidencyError("Phone media changed during recheck.")
+            if identity(phone.info(source)) != meta:
+                raise ResidencyError("Phone media changed during scan.")
+            if len(matches) == 1 and not recheck:
+                return matches[0], "unchanged"
+            # Identical metadata can describe different versions. Receipt order
+            # cannot tell us which one is on the phone, so hash the source once.
+            digest = digest_chunks(phone.chunks(source, size), size)
+            if identity(phone.info(source)) != meta:
+                raise ResidencyError("Phone media changed during recheck.")
+            for row in matches:
                 if digest == row["sha256"]:
                     return row, "rechecked"
-                # A reused path can have identical metadata but different content.
-                # Fall through to a new verified copy if no matching version exists.
         # Reserve free laptop space; no intentional filling of either device.
         if shutil.disk_usage(self.objects).free < size + RESERVE:
             raise ResidencyError("Mac needs more free space or an external archive drive. Phone unchanged.")

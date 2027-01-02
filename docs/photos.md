@@ -83,7 +83,9 @@ PYTHONPATH=src python3 -m residency photos archive --recheck
 Normally unchanged source metadata (path, size, modification/birth timestamps)
 allows skipping remote transfers after validating the local copy. This is an
 optimization, not proof the remote bytes are unchanged. Recheck reads them
-again. If mismatched, the archiver stores a new verified version without
+again. If several archived versions share the same source metadata, even a
+normal archive run reads the phone file to identify the current version by hash.
+If no hash matches, the archiver stores a new verified version without
 overwriting old content. New content is copied, flushed, fsynced, re-read
 locally and compared with a second read of the phone file; only then does
 Residency publish the object and receipt.
